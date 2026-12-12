@@ -50,7 +50,7 @@
       sk_title: "Ύπνος & Κενώσεις", sk_sleep: "Ώρες ύπνου", sk_hours: "ώρες", sk_ken: "Κενώσεις", sk_times: "φορές", reset: "Μηδενισμός",
       sk_bloat: "Φούσκωμα μετά το γεύμα", bl_none: "—", bl_0: "Καθόλου", bl_1: "Ελαφρύ", bl_2: "Μέτριο", bl_3: "Έντονο", bl_4: "Πολύ έντονο",
       bl_lo: "Καθόλου", bl_hi: "Πολύ φουσκωμένη", h_bloat: "🎈 Φούσκωμα", st_bloat: "μ.ό. φούσκωμα /10 🎈", x_bloat: "Φούσκωμα ανά γεύμα (0-10)",
-      wn_title: "Νερό & Σημειώσεις", wn_water: "Νερό", notes_label: "Σημειώσεις ημέρας", notes_ph: "Πώς ένιωσες, πείνα, ύπνος, οτιδήποτε άλλο…",
+      wn_title: "Νερό & Σημειώσεις", wn_water: "Νερό — πόσο ήπια τώρα", wn_add: "➕ Πρόσθεσε", wn_add_ph: "π.χ. 330", wn_total: "Σύνολο ημέρας", wn_undo: "↩ Αναίρεση", wn_added: "+{n} ml · σύνολο {t} ml 💧", notes_label: "Σημειώσεις ημέρας", notes_ph: "Πώς ένιωσες, πείνα, ύπνος, οτιδήποτε άλλο…",
       clear_day: "Καθαρισμός ημέρας",
       week_hint: "Πάτησε σε οποιοδήποτε κελί για να επεξεργαστείς εκείνη την ημέρα.",
       week_this: "Τρέχουσα", week_export: "Εξαγωγή εβδομάδας σε Excel", week_meal_col: "Γεύμα",
@@ -124,7 +124,7 @@
       sk_title: "Sleep & Bowel Movements", sk_sleep: "Sleep hours", sk_hours: "hours", sk_ken: "Bowel movements", sk_times: "times", reset: "Reset",
       sk_bloat: "Bloating after the meal", bl_none: "—", bl_0: "None", bl_1: "Mild", bl_2: "Moderate", bl_3: "Strong", bl_4: "Very strong",
       bl_lo: "None", bl_hi: "Very bloated", h_bloat: "🎈 Bloating", st_bloat: "avg bloating /10 🎈", x_bloat: "Bloating per meal (0-10)",
-      wn_title: "Water & Notes", wn_water: "Water", notes_label: "Day notes", notes_ph: "How you felt, hunger, sleep, anything else…",
+      wn_title: "Water & Notes", wn_water: "Water — how much just now", wn_add: "➕ Add", wn_add_ph: "e.g. 330", wn_total: "Day total", wn_undo: "↩ Undo", wn_added: "+{n} ml · total {t} ml 💧", notes_label: "Day notes", notes_ph: "How you felt, hunger, sleep, anything else…",
       clear_day: "Clear day",
       week_hint: "Tap any cell to edit that day.",
       week_this: "This week", week_export: "Export week to Excel", week_meal_col: "Meal",
@@ -819,15 +819,38 @@
   });
 
   /* Νερό σε ml */
+  /* Γράφεις πόσα ml ήπιες τώρα → προστίθενται στο σύνολο της ημέρας (με αναίρεση της τελευταίας προσθήκης) */
+  var lastWaterAdd = 0;
+  function addWater(n) {
+    n = parseInt(n, 10);
+    if (!isFinite(n) || n <= 0) return false;
+    var cur = parseInt($("waterMl").value, 10);
+    var total = Math.min((isFinite(cur) && cur > 0 ? cur : 0) + n, 10000);
+    $("waterMl").value = total;
+    lastWaterAdd = n;
+    $("waterUndo").hidden = false;
+    toast(t("wn_added").replace("{n}", n).replace("{t}", total));
+    scheduleSave();
+    return true;
+  }
+  function submitWaterAdd() {
+    if (addWater($("waterAdd").value)) $("waterAdd").value = "";
+  }
+  $("waterAddBtn").addEventListener("click", submitWaterAdd);
+  $("waterAdd").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitWaterAdd(); } });
   document.querySelectorAll("[data-addml]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var cur = parseInt($("waterMl").value, 10);
-      $("waterMl").value = (isFinite(cur) && cur > 0 ? cur : 0) + (+this.dataset.addml);
-      scheduleSave();
-    });
+    btn.addEventListener("click", function () { addWater(this.dataset.addml); });
+  });
+  $("waterUndo").addEventListener("click", function () {
+    var cur = parseInt($("waterMl").value, 10) || 0;
+    var v = Math.max(cur - lastWaterAdd, 0);
+    $("waterMl").value = v > 0 ? v : "";
+    lastWaterAdd = 0; this.hidden = true;
+    scheduleSave();
   });
   $("waterReset").addEventListener("click", function () {
     $("waterMl").value = "";
+    lastWaterAdd = 0; $("waterUndo").hidden = true;
     scheduleSave();
   });
 
@@ -1160,6 +1183,7 @@
   function goToDay(k) {
     clearTimeout(saveDebounce);
     saveCurrentDay();
+    lastWaterAdd = 0; $("waterUndo").hidden = true; $("waterAdd").value = "";
     currentKey = k;
     renderDay();
   }
@@ -2185,7 +2209,7 @@
   });
 
   /* ---------- Footer ---------- */
-  var APP_VERSION = "v3.8";
+  var APP_VERSION = "v3.9";
   function updateFootStats() {
     var keys = sortedKeys();
     $("footStats").textContent = (keys.length

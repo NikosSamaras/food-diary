@@ -337,6 +337,8 @@ input.p-custom{border:1px solid var(--line);background:var(--surface);border-rad
 .pill-no{color:var(--muted)}
 
 /* ---------- water ---------- */
+.primary-btn.tiny{padding:6px 12px;font-size:.85rem}
+.water-total #waterMl{font-weight:800;color:var(--brand-strong)}
 .water{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .water-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .water-ctl input[type=number]{

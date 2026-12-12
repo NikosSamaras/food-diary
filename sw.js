@@ -1,13 +1,13 @@
 /* Service worker: offline λειτουργία.
    Στρατηγική: network-first με cache fallback — όταν υπάρχει σύνδεση
    φορτώνει πάντα τη φρέσκια έκδοση, χωρίς σύνδεση σερβίρει το αντίγραφο. */
-var CACHE = "imerologio-v21";
+var CACHE = "imerologio-v22";
 var PRECACHE = [
   "./",
   "index.html",
-  "styles.css?v=27",
-  "app.js?v=27",
-  "xlsx.js?v=27",
+  "styles.css?v=28",
+  "app.js?v=28",
+  "xlsx.js?v=28",
   "manifest.webmanifest",
   "icon.svg",
   "icon-180.png",
