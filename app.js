@@ -34,7 +34,7 @@
       pills_title: "💊 Χάπια & Συμπληρώματα", pill_add: "➕ Άλλο χάπι", pill_del: "Αφαίρεση", pill_name_ph: "Όνομα χαπιού…",
       pill_time: "Ώρα λήψης", pill_taken: "Το πήρα", pill_hint: "Τικ = το πήρε· η ώρα συμπληρώνεται αυτόματα με το τικ (αλλάζει με το χέρι).",
       pill_melatonin: "Μελατονίνη (ύπνος)", pill_vitamins: "Βιταμίνες Creta Iama", pill_mollers: "Möller's (μουρουνέλαιο)",
-      pill_probiotic: "Προβιοτικό", pill_magnesium: "Μαγνήσιο", pill_clindamycin: "Clindamycin (αντιβίωση)", pills_clindamycin: "Clindamycin", pill_protein: "Πρωτεΐνη", pill_creatine: "Κρεατίνη",
+      pill_probiotic: "Προβιοτικό", pill_magnesium: "Μαγνήσιο", pill_clindamycin: "Clindamycin — 1η δόση", pills_clindamycin: "Clinda 1", pill_clindamycin2: "Clindamycin — 2η δόση", pills_clindamycin2: "Clinda 2", pill_clindamycin3: "Clindamycin — 3η δόση", pills_clindamycin3: "Clinda 3", pill_clindamycin4: "Clindamycin — 4η δόση", pills_clindamycin4: "Clinda 4", pill_pariet: "Pariet — 1η δόση", pills_pariet: "Pariet 1", pill_pariet2: "Pariet — 2η δόση", pills_pariet2: "Pariet 2", pill_protein: "Πρωτεΐνη", pill_creatine: "Κρεατίνη",
       gym_supps: "💪 Συμπληρώματα γυμναστικής", pills_protein: "Πρωτεΐνη", pills_creatine: "Κρεατίνη", pills_melatonin: "Μελατονίνη", pills_vitamins: "Creta Iama", pills_mollers: "Möller's", pills_probiotic: "Προβιοτικό", pills_magnesium: "Μαγνήσιο",
       week_pills: "💊 Χάπια", h_pills: "💊 Χάπια", x_pills: "Χάπια", st_pills: "ημέρες με όλα τα χάπια 💊",
       extra_add: "➕ Ενδιάμεσο γεύμα", extra_default: "Ενδιάμεσο", extra_name_ph: "Όνομα γεύματος…",
@@ -108,7 +108,7 @@
       pills_title: "💊 Pills & Supplements", pill_add: "➕ Other pill", pill_del: "Remove", pill_name_ph: "Pill name…",
       pill_time: "Time taken", pill_taken: "Taken", pill_hint: "Tick = taken; the time fills in automatically on tick (editable).",
       pill_melatonin: "Melatonin (sleep)", pill_vitamins: "Creta Iama vitamins", pill_mollers: "Möller's (cod liver oil)",
-      pill_probiotic: "Probiotic", pill_magnesium: "Magnesium", pill_clindamycin: "Clindamycin (antibiotic)", pills_clindamycin: "Clindamycin", pill_protein: "Protein", pill_creatine: "Creatine",
+      pill_probiotic: "Probiotic", pill_magnesium: "Magnesium", pill_clindamycin: "Clindamycin — dose 1", pills_clindamycin: "Clinda 1", pill_clindamycin2: "Clindamycin — dose 2", pills_clindamycin2: "Clinda 2", pill_clindamycin3: "Clindamycin — dose 3", pills_clindamycin3: "Clinda 3", pill_clindamycin4: "Clindamycin — dose 4", pills_clindamycin4: "Clinda 4", pill_pariet: "Pariet — dose 1", pills_pariet: "Pariet 1", pill_pariet2: "Pariet — dose 2", pills_pariet2: "Pariet 2", pill_protein: "Protein", pill_creatine: "Creatine",
       gym_supps: "💪 Gym supplements", pills_protein: "Protein", pills_creatine: "Creatine", pills_melatonin: "Melatonin", pills_vitamins: "Creta Iama", pills_mollers: "Möller's", pills_probiotic: "Probiotic", pills_magnesium: "Magnesium",
       week_pills: "💊 Pills", h_pills: "💊 Pills", x_pills: "Pills", st_pills: "days with all pills 💊",
       extra_add: "➕ Extra meal", extra_default: "Snack", extra_name_ph: "Meal name…",
@@ -418,7 +418,13 @@
     { id: "mollers", emoji: "🐟" },
     { id: "probiotic", emoji: "🦠" },
     { id: "magnesium", emoji: "⚡" },
-    { id: "clindamycin", emoji: "💉", opt: true } // αντιβίωση: προσωρινή, δεν μετρά στο «όλα τα χάπια»
+    // προσωρινές αγωγές (opt): δεν μετράνε στο «όλα τα χάπια». Μία γραμμή ανά δόση.
+    { id: "pariet", emoji: "🛡️", opt: true },
+    { id: "pariet2", emoji: "🛡️", opt: true },
+    { id: "clindamycin", emoji: "💉", opt: true },
+    { id: "clindamycin2", emoji: "💉", opt: true },
+    { id: "clindamycin3", emoji: "💉", opt: true },
+    { id: "clindamycin4", emoji: "💉", opt: true }
   ];
   // Συμπληρώματα γυμναστικής: ίδια λογική (τικ + ώρα), αλλά στην κάρτα της Φυσικής Δραστηριότητας·
   // δεν μετράνε στο «ημέρες με όλα τα χάπια»
@@ -1616,7 +1622,7 @@
         // Γρ.11: χάπια & συμπληρώματα (✓/✗ + ώρα ανά γραμμή)
         var rP = [{ v: "ΧΑΠΙΑ", s: "mealtag" }, { v: "", s: "mealtag" }];
         keys.forEach(function (k) { rP.push({ v: dayPills(db[k]).map(pillLine).join("\n"), s: "cell" }); });
-        rows.push(rP); heights.push(72);
+        rows.push(rP); heights.push(150);
 
         // Γρ.12-15: ύπνος, κενώσεις, νερό & σημειώσεις (το φούσκωμα μπαίνει μέσα στο κελί κάθε γεύματος) (δικά μας πεδία, στο ίδιο ύφος)
         var r10 = [{ v: "ΥΠΝΟΣ (ΩΡΕΣ)", s: "mealtag" }, { v: "", s: "mealtag" }];
@@ -2210,7 +2216,7 @@
   });
 
   /* ---------- Footer ---------- */
-  var APP_VERSION = "v3.10";
+  var APP_VERSION = "v3.11";
   function updateFootStats() {
     var keys = sortedKeys();
     $("footStats").textContent = (keys.length
