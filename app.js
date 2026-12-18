@@ -34,7 +34,7 @@
       pills_title: "💊 Χάπια & Συμπληρώματα", pill_add: "➕ Άλλο χάπι", pill_del: "Αφαίρεση", pill_name_ph: "Όνομα χαπιού…",
       pill_time: "Ώρα λήψης", pill_taken: "Το πήρα", pill_hint: "Τικ = το πήρε· η ώρα συμπληρώνεται αυτόματα με το τικ (αλλάζει με το χέρι).",
       pill_melatonin: "Μελατονίνη (ύπνος)", pill_vitamins: "Βιταμίνες Creta Iama", pill_mollers: "Möller's (μουρουνέλαιο)",
-      pill_probiotic: "Προβιοτικό", pill_magnesium: "Μαγνήσιο", pill_protein: "Πρωτεΐνη", pill_creatine: "Κρεατίνη",
+      pill_probiotic: "Προβιοτικό", pill_magnesium: "Μαγνήσιο", pill_clindamycin: "Clindamycin (αντιβίωση)", pills_clindamycin: "Clindamycin", pill_protein: "Πρωτεΐνη", pill_creatine: "Κρεατίνη",
       gym_supps: "💪 Συμπληρώματα γυμναστικής", pills_protein: "Πρωτεΐνη", pills_creatine: "Κρεατίνη", pills_melatonin: "Μελατονίνη", pills_vitamins: "Creta Iama", pills_mollers: "Möller's", pills_probiotic: "Προβιοτικό", pills_magnesium: "Μαγνήσιο",
       week_pills: "💊 Χάπια", h_pills: "💊 Χάπια", x_pills: "Χάπια", st_pills: "ημέρες με όλα τα χάπια 💊",
       extra_add: "➕ Ενδιάμεσο γεύμα", extra_default: "Ενδιάμεσο", extra_name_ph: "Όνομα γεύματος…",
@@ -108,7 +108,7 @@
       pills_title: "💊 Pills & Supplements", pill_add: "➕ Other pill", pill_del: "Remove", pill_name_ph: "Pill name…",
       pill_time: "Time taken", pill_taken: "Taken", pill_hint: "Tick = taken; the time fills in automatically on tick (editable).",
       pill_melatonin: "Melatonin (sleep)", pill_vitamins: "Creta Iama vitamins", pill_mollers: "Möller's (cod liver oil)",
-      pill_probiotic: "Probiotic", pill_magnesium: "Magnesium", pill_protein: "Protein", pill_creatine: "Creatine",
+      pill_probiotic: "Probiotic", pill_magnesium: "Magnesium", pill_clindamycin: "Clindamycin (antibiotic)", pills_clindamycin: "Clindamycin", pill_protein: "Protein", pill_creatine: "Creatine",
       gym_supps: "💪 Gym supplements", pills_protein: "Protein", pills_creatine: "Creatine", pills_melatonin: "Melatonin", pills_vitamins: "Creta Iama", pills_mollers: "Möller's", pills_probiotic: "Probiotic", pills_magnesium: "Magnesium",
       week_pills: "💊 Pills", h_pills: "💊 Pills", x_pills: "Pills", st_pills: "days with all pills 💊",
       extra_add: "➕ Extra meal", extra_default: "Snack", extra_name_ph: "Meal name…",
@@ -417,7 +417,8 @@
     { id: "vitamins", emoji: "💊" },
     { id: "mollers", emoji: "🐟" },
     { id: "probiotic", emoji: "🦠" },
-    { id: "magnesium", emoji: "⚡" }
+    { id: "magnesium", emoji: "⚡" },
+    { id: "clindamycin", emoji: "💉", opt: true } // αντιβίωση: προσωρινή, δεν μετρά στο «όλα τα χάπια»
   ];
   // Συμπληρώματα γυμναστικής: ίδια λογική (τικ + ώρα), αλλά στην κάρτα της Φυσικής Δραστηριότητας·
   // δεν μετράνε στο «ημέρες με όλα τα χάπια»
@@ -443,7 +444,7 @@
   function pillLine(p) { return (p.taken ? "✓ " : "✗ ") + pillShort(p) + (p.time ? " " + p.time : ""); }
   function allDefaultPillsTaken(d) {
     var ps = dayPills(d);
-    return DEFAULT_PILLS.every(function (def) { return ps.some(function (p) { return p.id === def.id && p.taken; }); });
+    return DEFAULT_PILLS.filter(function (def) { return !def.opt; }).every(function (def) { return ps.some(function (p) { return p.id === def.id && p.taken; }); });
   }
   function extraName(x) { return (x.name || "").trim() || autoExtraName(x.time) || t("extra_default"); }
   // Σειρά καρτών της ημέρας: ids βασικών γευμάτων + "x0","x1"… για τα ενδιάμεσα.
@@ -2209,7 +2210,7 @@
   });
 
   /* ---------- Footer ---------- */
-  var APP_VERSION = "v3.9";
+  var APP_VERSION = "v3.10";
   function updateFootStats() {
     var keys = sortedKeys();
     $("footStats").textContent = (keys.length
